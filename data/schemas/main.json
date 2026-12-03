@@ -1,0 +1,510 @@
+{
+  "id": "main",
+  "commit": "0640a37",
+  "date": "2026-12-02",
+  "formatVersion": 1,
+  "migrations": [
+    "0000001_runner_responses",
+    "0000002_file_index_entries",
+    "0000003_files",
+    "0000004_runner_response_files",
+    "0000005_runner_response_iteration_index",
+    "0000006_recent_collections",
+    "0000007_request_exchanges"
+  ],
+  "tables": [
+    {
+      "name": "file_index_entries",
+      "withoutRowid": true,
+      "columns": [
+        {
+          "name": "collection_path",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "relative_path",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 2
+        },
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "mtime",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "hash",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "data",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "raw",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "content_bytes",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "application_version",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_file_index_lookup",
+          "unique": false,
+          "columns": [
+            "collection_path",
+            "relative_path"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "files",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "content_type",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "size",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "0",
+          "pk": 0
+        },
+        {
+          "name": "file_name",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "data",
+          "type": "BLOB",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "unixepoch()",
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "unixepoch()",
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    {
+      "name": "recent_collections",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "path_key",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "path",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "used_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "last_event",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_recent_collections_path_key",
+          "unique": true,
+          "columns": [
+            "path_key"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "request_exchanges",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "request_uid",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "status",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "duration",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "size",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "request_file_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "response_file_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "body_file_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "status_text",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "method",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "url",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "tests",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "assertions",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "body_file_id",
+          "table": "files",
+          "to": "id"
+        },
+        {
+          "from": "response_file_id",
+          "table": "files",
+          "to": "id"
+        },
+        {
+          "from": "request_file_id",
+          "table": "files",
+          "to": "id"
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "runner_responses",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "request_uid",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "collection_uid",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "request_file_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "response_file_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "body_file_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "unixepoch()",
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "unixepoch()",
+          "pk": 0
+        },
+        {
+          "name": "iteration_index",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "0",
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "body_file_id",
+          "table": "files",
+          "to": "id"
+        },
+        {
+          "from": "response_file_id",
+          "table": "files",
+          "to": "id"
+        },
+        {
+          "from": "request_file_id",
+          "table": "files",
+          "to": "id"
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "single_request_entries",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "request_uid",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "workspace_uid",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "collection_uid",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "item_uid",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "in_history",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "1",
+          "pk": 0
+        },
+        {
+          "name": "in_timeline",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "0",
+          "pk": 0
+        },
+        {
+          "name": "in_network",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "0",
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [
+        {
+          "from": "request_uid",
+          "table": "request_exchanges",
+          "to": "request_uid"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "single_request_entries_history_idx",
+          "unique": false,
+          "columns": [
+            "collection_uid",
+            "created_at"
+          ]
+        },
+        {
+          "name": "single_request_entries_network_idx",
+          "unique": false,
+          "columns": [
+            "workspace_uid",
+            "created_at"
+          ]
+        },
+        {
+          "name": "single_request_entries_timeline_idx",
+          "unique": false,
+          "columns": [
+            "collection_uid",
+            "item_uid",
+            "created_at"
+          ]
+        }
+      ]
+    }
+  ]
+}
