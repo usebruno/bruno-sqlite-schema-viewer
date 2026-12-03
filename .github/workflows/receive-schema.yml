@@ -1,0 +1,43 @@
+name: Receive schema
+
+on:
+  repository_dispatch:
+    types: [schema-updated]
+
+concurrency:
+  group: receive-schema
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Write schema file
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          printf '%s' "$PAYLOAD" > "$RUNNER_TEMP/payload.json"
+          node scripts/ingest-schema.mjs "$RUNNER_TEMP/payload.json"
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ github.event.client_payload.version }}
+        run: |
+          git add data/schemas
+          if git diff --cached --quiet; then
+            echo "Schema for $VERSION unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update $VERSION schema"
+          git push
