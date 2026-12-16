@@ -1,7 +1,7 @@
 {
   "id": "main",
-  "commit": "0640a37",
-  "date": "2026-12-02",
+  "commit": "b6200c6",
+  "date": "2026-12-16",
   "formatVersion": 1,
   "migrations": [
     "0000001_runner_responses",
@@ -10,7 +10,9 @@
     "0000004_runner_response_files",
     "0000005_runner_response_iteration_index",
     "0000006_recent_collections",
-    "0000007_request_exchanges"
+    "0000007_request_exchanges",
+    "0000008_search_index",
+    "0000009_github_discovery"
   ],
   "tables": [
     {
@@ -165,7 +167,7 @@
       "indexes": []
     },
     {
-      "name": "recent_collections",
+      "name": "gh_account",
       "withoutRowid": false,
       "columns": [
         {
@@ -176,11 +178,377 @@
           "pk": 1
         },
         {
-          "name": "path_key",
+          "name": "host",
           "type": "TEXT",
           "notNull": true,
           "default": null,
           "pk": 0
+        },
+        {
+          "name": "user_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "login",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "token_hash",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    {
+      "name": "gh_collections",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "repo_id",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "folder_path",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "manifest_path",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "blob_oid",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "request_count",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "last_seen",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_gh_collections_last_seen",
+          "unique": false,
+          "columns": [
+            "last_seen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gh_names",
+      "withoutRowid": true,
+      "columns": [
+        {
+          "name": "blob_oid",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "last_seen",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    {
+      "name": "gh_queries",
+      "withoutRowid": true,
+      "columns": [
+        {
+          "name": "query_key",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "result_count",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "total",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "has_next",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "incomplete",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "searched_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "last_seen",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_gh_queries_last_seen",
+          "unique": false,
+          "columns": [
+            "last_seen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gh_query_items",
+      "withoutRowid": true,
+      "columns": [
+        {
+          "name": "query_key",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "position",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 2
+        },
+        {
+          "name": "repo_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "collection_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": []
+    },
+    {
+      "name": "gh_repos",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "repo_id",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "full_name",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "owner",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "avatar_url",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "visibility",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "is_private",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "is_archived",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": "0",
+          "pk": 0
+        },
+        {
+          "name": "default_branch",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "tree_etag",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "tree_checked_at",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "last_seen",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_gh_repos_full_name",
+          "unique": false,
+          "columns": [
+            "full_name"
+          ]
+        },
+        {
+          "name": "idx_gh_repos_last_seen",
+          "unique": false,
+          "columns": [
+            "last_seen"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "recent_collections",
+      "withoutRowid": false,
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 1
         },
         {
           "name": "path",
@@ -197,15 +565,8 @@
           "pk": 0
         },
         {
-          "name": "used_at",
+          "name": "updated_at",
           "type": "INTEGER",
-          "notNull": true,
-          "default": null,
-          "pk": 0
-        },
-        {
-          "name": "last_event",
-          "type": "TEXT",
           "notNull": true,
           "default": null,
           "pk": 0
@@ -214,10 +575,10 @@
       "foreignKeys": [],
       "indexes": [
         {
-          "name": "idx_recent_collections_path_key",
-          "unique": true,
+          "name": "idx_recent_collections_updated_at",
+          "unique": false,
           "columns": [
-            "path_key"
+            "updated_at"
           ]
         }
       ]
@@ -234,22 +595,57 @@
           "pk": 1
         },
         {
-          "name": "status",
+          "name": "request_method",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "request_url",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "response_status",
           "type": "INTEGER",
           "notNull": false,
           "default": null,
           "pk": 0
         },
         {
-          "name": "duration",
+          "name": "response_status_text",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "response_size",
           "type": "INTEGER",
           "notNull": false,
           "default": null,
           "pk": 0
         },
         {
-          "name": "size",
+          "name": "round_trip_ms",
           "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "tests",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "assertions",
+          "type": "TEXT",
           "notNull": false,
           "default": null,
           "pk": 0
@@ -269,51 +665,30 @@
           "pk": 0
         },
         {
-          "name": "body_file_id",
+          "name": "response_body_file_id",
           "type": "INTEGER",
           "notNull": false,
           "default": null,
           "pk": 0
         },
         {
-          "name": "status_text",
-          "type": "TEXT",
-          "notNull": false,
+          "name": "created_at",
+          "type": "INTEGER",
+          "notNull": true,
           "default": null,
           "pk": 0
         },
         {
-          "name": "method",
-          "type": "TEXT",
-          "notNull": false,
-          "default": null,
-          "pk": 0
-        },
-        {
-          "name": "url",
-          "type": "TEXT",
-          "notNull": false,
-          "default": null,
-          "pk": 0
-        },
-        {
-          "name": "tests",
-          "type": "TEXT",
-          "notNull": false,
-          "default": null,
-          "pk": 0
-        },
-        {
-          "name": "assertions",
-          "type": "TEXT",
-          "notNull": false,
+          "name": "updated_at",
+          "type": "INTEGER",
+          "notNull": true,
           "default": null,
           "pk": 0
         }
       ],
       "foreignKeys": [
         {
-          "from": "body_file_id",
+          "from": "response_body_file_id",
           "table": "files",
           "to": "id"
         },
@@ -411,6 +786,146 @@
       "indexes": []
     },
     {
+      "name": "search_index",
+      "withoutRowid": true,
+      "columns": [
+        {
+          "name": "collection_path",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 1
+        },
+        {
+          "name": "path",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 2
+        },
+        {
+          "name": "entity",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "collection_name",
+          "type": "TEXT",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "folder_path",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "folder_name",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "method",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "url",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "protocol",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "seq",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "source_path",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "mtime",
+          "type": "INTEGER",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "hash",
+          "type": "TEXT",
+          "notNull": false,
+          "default": null,
+          "pk": 0
+        }
+      ],
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_search_index_folders",
+          "unique": false,
+          "columns": [
+            "collection_path",
+            "path",
+            "name",
+            "seq"
+          ]
+        },
+        {
+          "name": "idx_search_index_naming_source",
+          "unique": false,
+          "columns": [
+            "collection_path",
+            "source_path"
+          ]
+        },
+        {
+          "name": "idx_search_index_request_folders",
+          "unique": false,
+          "columns": [
+            "collection_path",
+            "folder_path"
+          ]
+        }
+      ]
+    },
+    {
       "name": "single_request_entries",
       "withoutRowid": false,
       "columns": [
@@ -443,13 +958,6 @@
           "pk": 0
         },
         {
-          "name": "created_at",
-          "type": "INTEGER",
-          "notNull": true,
-          "default": null,
-          "pk": 0
-        },
-        {
           "name": "in_history",
           "type": "INTEGER",
           "notNull": true,
@@ -468,6 +976,20 @@
           "type": "INTEGER",
           "notNull": true,
           "default": "0",
+          "pk": 0
+        },
+        {
+          "name": "created_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
+          "pk": 0
+        },
+        {
+          "name": "updated_at",
+          "type": "INTEGER",
+          "notNull": true,
+          "default": null,
           "pk": 0
         }
       ],
